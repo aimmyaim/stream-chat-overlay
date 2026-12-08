@@ -1,0 +1,12 @@
+{
+  "name": "stream-chat-overlay-server",
+  "version": "2.1.0",
+  "private": true,
+  "description": "Local Twitch + TikTok chat server for the Stream Chat Overlay Studio",
+  "main": "server.js",
+  "license": "MIT",
+  "dependencies": {
+    "ws": "^8.18.0",
+    "tiktok-live-connector": "^2.0.0"
+  }
+}

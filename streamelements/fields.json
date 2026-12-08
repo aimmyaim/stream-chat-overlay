@@ -1,0 +1,34 @@
+{
+  "port": {
+    "type": "number",
+    "label": "Local server port",
+    "value": 4848,
+    "min": 1,
+    "max": 65535,
+    "step": 1,
+    "group": "Connection"
+  },
+  "checkInterval": {
+    "type": "number",
+    "label": "Connection check (seconds)",
+    "value": 4,
+    "min": 2,
+    "max": 60,
+    "step": 1,
+    "group": "Connection"
+  },
+  "demoMode": {
+    "type": "checkbox",
+    "label": "Show demo messages",
+    "group": "Preview"
+  },
+  "hideOfflineNotice": {
+    "type": "checkbox",
+    "label": "Hide the notice when the local app is not running",
+    "group": "Preview"
+  },
+  "widgetName": {
+    "type": "hidden",
+    "value": "Local Chat Overlay"
+  }
+}

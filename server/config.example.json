@@ -1,0 +1,93 @@
+{
+  "port": 4848,
+  "twitch": {
+    "channels": []
+  },
+  "tiktok": {
+    "usernames": [],
+    "signApiKey": ""
+  },
+  "overlay": {
+    "preset": "custom",
+    "fontFamily": "poppins",
+    "fontSize": 11,
+    "maxMessages": 8,
+    "messageLifetime": 20,
+    "showPlatform": true,
+    "platformStyle": "badge",
+    "showTimestamps": false,
+    "showViewerCount": false,
+    "align": "left",
+    "direction": "bottom",
+    "stagePadding": 16,
+    "gap": 8,
+    "widthMode": "fit",
+    "maxWidth": 720,
+    "width": 420,
+    "message": {
+      "background": "#2a1020",
+      "backgroundOpacity": 72,
+      "gradient": false,
+      "background2": "#8b5cf6",
+      "gradientAngle": 135,
+      "textColor": "#ffeaf5",
+      "textOpacity": 100,
+      "borderColor": "#ff8fc7",
+      "borderOpacity": 30,
+      "borderWidth": 1,
+      "radius": 22,
+      "paddingX": 14,
+      "paddingY": 9,
+      "blur": 8,
+      "shadow": "soft",
+      "shadowColor": "#ff2d8d",
+      "shadowOpacity": 30
+    },
+    "name": {
+      "layout": "floating",
+      "position": "top-left",
+      "x": 0,
+      "y": 0,
+      "colorMode": "custom",
+      "color": "#ffd1e8",
+      "textOpacity": 100,
+      "background": "#ff2d8d",
+      "backgroundOpacity": 85,
+      "borderColor": "#ff9ed0",
+      "borderOpacity": 40,
+      "borderWidth": 1,
+      "radius": 80,
+      "paddingX": 10,
+      "paddingY": 4,
+      "size": 85,
+      "weight": 700,
+      "letterSpacing": 0,
+      "uppercase": true,
+      "prefix": "",
+      "showRoles": true
+    },
+    "text": {
+      "size": 100,
+      "weight": 400,
+      "opacity": 100,
+      "lineHeight": 145,
+      "align": "left",
+      "shadow": "none"
+    },
+    "animation": {
+      "enter": "pop",
+      "exit": "scale",
+      "speed": 260
+    },
+    "events": {
+      "follow": true,
+      "gift": true,
+      "subscribe": true,
+      "raid": true,
+      "cheer": true,
+      "like": false,
+      "share": false,
+      "member": false
+    }
+  }
+}

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chat Overlay</title>
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="overlay.css">
+</head>
+<body>
+  <div id="stage" class="theme-glass align-left dir-bottom">
+    <div id="viewer" class="viewer hidden">
+      <span class="pulse"></span>
+      <span id="viewerCount">0</span>
+      <span class="viewer-label">watching</span>
+    </div>
+    <div id="feed" class="feed" aria-live="polite"></div>
+  </div>
+  <script src="overlay.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --prefix server --no-audit --no-fund
+
+      - name: Bundle portable Node.js
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install-node.ps1
+
+      - name: Build release zip
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-release.ps1
+
+      - name: Upload release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.zip
+          generate_release_notes: true

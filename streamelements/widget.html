@@ -1,0 +1,22 @@
+<!--
+  StreamElements custom widget - local chat overlay bridge.
+
+  Paste this file into the HTML tab of a StreamElements "Custom Widget".
+  Full instructions: streamelements/README.md
+-->
+<div id="sco-root">
+  <iframe
+    id="sco-frame"
+    title="Stream Chat Overlay"
+    allowtransparency="true"
+    frameborder="0"
+    scrolling="no"
+  ></iframe>
+
+  <div id="sco-offline" class="sco-offline" role="status">
+    <div class="sco-offline-card">
+      <strong>Chat overlay is not running</strong>
+      <span>Start <code>start.bat</code> on this PC, then wait a few seconds.</span>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,777 @@
+:root {
+  --fs: 20px;
+  --gap: 8px;
+  --stage-pad: 16px;
+  --msg-max-width: 720px;
+  --msg-fixed-width: 420px;
+  --msg-bg: rgba(10, 12, 18, 0.58);
+  --msg-gradient: none;
+  --msg-text: rgba(243, 245, 250, 1);
+  --msg-border: rgba(255, 255, 255, 0.09);
+  --msg-border-width: 1px;
+  --msg-radius: 12px;
+  --msg-pad-x: 12px;
+  --msg-pad-y: 8px;
+  --msg-blur: 10px;
+  --msg-shadow: 0 5px 18px rgba(0, 0, 0, 0.28);
+  --name-color: #8b5cf6;
+  --name-text-opacity: 1;
+  --name-bg: rgba(255, 255, 255, 0);
+  --name-border: rgba(255, 255, 255, 0);
+  --name-border-width: 0;
+  --name-radius: 8px;
+  --name-pad-x: 8px;
+  --name-pad-y: 3px;
+  --name-size: 1;
+  --name-weight: 700;
+  --name-spacing: 0;
+  --text-size: 1;
+  --text-weight: 400;
+  --text-opacity: 1;
+  --text-line-height: 1.4;
+  --text-align: left;
+  --anim-speed: 260ms;
+  --twitch: #9146ff;
+  --tiktok-a: #25f4ee;
+  --tiktok-b: #fe2c55;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--stage-pad);
+  pointer-events: none;
+}
+
+.feed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.dir-bottom .feed {
+  justify-content: flex-end;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 26px);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 26px);
+}
+
+.dir-top .feed {
+  justify-content: flex-start;
+  -webkit-mask-image: linear-gradient(to top, transparent 0, #000 26px);
+  mask-image: linear-gradient(to top, transparent 0, #000 26px);
+}
+
+.align-left .feed {
+  align-items: flex-start;
+}
+
+.align-center .feed {
+  align-items: center;
+}
+
+.align-right .feed {
+  align-items: flex-end;
+}
+
+/* ------------------------------------------------------------- message --- */
+
+.msg {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45em;
+  padding: var(--msg-pad-y) var(--msg-pad-x);
+  border: var(--msg-border-width) solid var(--msg-border);
+  border-radius: var(--msg-radius);
+  background-color: var(--msg-bg);
+  background-image: var(--msg-gradient);
+  color: var(--msg-text);
+  box-shadow: var(--msg-shadow);
+  -webkit-backdrop-filter: blur(var(--msg-blur));
+  backdrop-filter: blur(var(--msg-blur));
+  font-size: var(--fs);
+  line-height: 1.34;
+  will-change: transform, opacity, filter;
+}
+
+.width-fit .msg {
+  max-width: min(100%, var(--msg-max-width));
+}
+
+.width-full .msg {
+  width: 100%;
+  max-width: none;
+}
+
+.width-fixed .msg {
+  width: min(100%, var(--msg-fixed-width));
+  max-width: 100%;
+}
+
+.body {
+  min-width: 0;
+  flex: 1 1 auto;
+  text-align: var(--text-align);
+}
+
+/* --------------------------------------------------------------- name --- */
+
+.name-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  width: max-content;
+  max-width: 100%;
+  padding: var(--name-pad-y) var(--name-pad-x);
+  border: var(--name-border-width) solid var(--name-border);
+  border-radius: var(--name-radius);
+  background-color: var(--name-bg);
+}
+
+.name {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: calc(var(--fs) * var(--name-size));
+  font-weight: var(--name-weight);
+  letter-spacing: calc(var(--name-spacing) * 0.01em);
+  line-height: 1.15;
+  color: var(--name-color);
+  opacity: var(--name-text-opacity);
+  white-space: nowrap;
+}
+
+.name-uppercase .name {
+  text-transform: uppercase;
+}
+
+.name-prefix {
+  margin-right: 0.18em;
+  opacity: 0.82;
+}
+
+.name-color-platform .msg[data-platform="twitch"] .name {
+  color: var(--user-color, #a970ff);
+}
+
+.name-color-platform .msg[data-platform="tiktok"] .name {
+  color: var(--user-color, #fe2c55);
+}
+
+.name-color-inherit .name {
+  color: var(--msg-text);
+}
+
+.name-color-custom .name {
+  color: var(--name-color);
+}
+
+.roles {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  flex: 0 0 auto;
+}
+
+.role {
+  font-size: 0.52em;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  padding: 0.18em 0.42em;
+  border-radius: 0.32em;
+  background: rgba(255, 255, 255, 0.16);
+  color: #eef1f8;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------- name layout --- */
+
+.names-inline .body {
+  display: block;
+}
+
+.names-inline .name-wrap {
+  display: inline-flex;
+  margin-right: 0.4em;
+  padding: 0;
+  border: 0;
+  background: none;
+  vertical-align: baseline;
+}
+
+.names-inline .text-wrap {
+  display: inline;
+}
+
+.names-inline .text {
+  display: inline;
+}
+
+.names-header .body,
+.names-bubble .body,
+.names-box .body,
+.names-floating .body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+  width: 100%;
+}
+
+.names-header .text-wrap,
+.names-bubble .text-wrap,
+.names-box .text-wrap,
+.names-floating .text-wrap {
+  order: 2;
+}
+
+.names-header .name-wrap,
+.names-bubble .name-wrap,
+.names-box .name-wrap {
+  align-self: flex-start;
+  order: 1;
+  z-index: 1;
+}
+
+.name-pos-top-center .name-wrap,
+.name-pos-bottom-center .name-wrap {
+  align-self: center;
+}
+
+.name-pos-top-right .name-wrap,
+.name-pos-bottom-right .name-wrap {
+  align-self: flex-end;
+}
+
+.name-pos-bottom-left .name-wrap,
+.name-pos-bottom-center .name-wrap,
+.name-pos-bottom-right .name-wrap {
+  order: 3;
+}
+
+.names-box .name-wrap {
+  width: 100%;
+}
+
+.names-box.name-pos-top-center .name-wrap,
+.names-box.name-pos-bottom-center .name-wrap {
+  justify-content: center;
+}
+
+.names-box.name-pos-top-right .name-wrap,
+.names-box.name-pos-bottom-right .name-wrap {
+  justify-content: flex-end;
+}
+
+/* Header in the vertical middle of the message, floating over the text. */
+.names-header.name-pos-middle-left .name-wrap,
+.names-bubble.name-pos-middle-left .name-wrap,
+.names-box.name-pos-middle-left .name-wrap,
+.names-header.name-pos-middle-center .name-wrap,
+.names-bubble.name-pos-middle-center .name-wrap,
+.names-box.name-pos-middle-center .name-wrap,
+.names-header.name-pos-middle-right .name-wrap,
+.names-bubble.name-pos-middle-right .name-wrap,
+.names-box.name-pos-middle-right .name-wrap {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  transform: translateY(-50%);
+}
+
+.names-header.name-pos-middle-left .name-wrap,
+.names-bubble.name-pos-middle-left .name-wrap,
+.names-box.name-pos-middle-left .name-wrap {
+  left: 0;
+}
+
+.names-header.name-pos-middle-center .name-wrap,
+.names-bubble.name-pos-middle-center .name-wrap,
+.names-box.name-pos-middle-center .name-wrap {
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.names-header.name-pos-middle-right .name-wrap,
+.names-bubble.name-pos-middle-right .name-wrap,
+.names-box.name-pos-middle-right .name-wrap {
+  right: 0;
+}
+
+/* Floating headers can sit anywhere inside the message. */
+.names-floating .name-wrap {
+  position: absolute;
+  z-index: 2;
+  max-width: calc(100% - 0.5em);
+}
+
+.names-floating.name-pos-top-left .name-wrap {
+  top: 0;
+  left: 0;
+}
+
+.names-floating.name-pos-top-center .name-wrap {
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.names-floating.name-pos-top-right .name-wrap {
+  top: 0;
+  right: 0;
+}
+
+.names-floating.name-pos-middle-left .name-wrap {
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+}
+
+.names-floating.name-pos-middle-center .name-wrap {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.names-floating.name-pos-middle-right .name-wrap {
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+}
+
+.names-floating.name-pos-bottom-left .name-wrap {
+  bottom: 0;
+  left: 0;
+}
+
+.names-floating.name-pos-bottom-center .name-wrap {
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.names-floating.name-pos-bottom-right .name-wrap {
+  bottom: 0;
+  right: 0;
+}
+
+.names-floating.name-pos-top-left .text-wrap,
+.names-floating.name-pos-top-center .text-wrap,
+.names-floating.name-pos-top-right .text-wrap {
+  padding-top: calc(var(--fs) * var(--name-size) * 1.3);
+}
+
+.names-floating.name-pos-bottom-left .text-wrap,
+.names-floating.name-pos-bottom-center .text-wrap,
+.names-floating.name-pos-bottom-right .text-wrap {
+  padding-bottom: calc(var(--fs) * var(--name-size) * 1.3);
+}
+
+/* Outside: the name tab straddles the bubble's top edge and hangs outside it. */
+.names-outside .body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.names-outside .name-wrap {
+  order: 1;
+  align-self: flex-start;
+  z-index: 2;
+  /* Center the tab on the bubble's top edge: half of its own height plus the
+     bubble's top padding. Percentages avoid needing a computed chip height. */
+  transform: translateY(calc(-50% - var(--msg-pad-y)));
+  margin-bottom: -0.15em;
+}
+
+.names-outside .text-wrap {
+  order: 2;
+}
+
+/* Reserve room above each bubble so the overhanging tab never overlaps the
+   message above it. Event rows have no name tab, so they keep normal spacing. */
+.names-outside .msg:not(.event) {
+  margin-top: 0.7em;
+}
+
+/* Keep the top overhang clear of the feed's top edge in top-anchored layouts. */
+.names-outside .feed {
+  padding-top: 0.25em;
+}
+
+/* Free placement: the lever maps the name anywhere inside the message. */
+.names-free .body {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+.names-free .name-wrap {
+  position: absolute;
+  left: calc(var(--name-x, 0) * 1%);
+  top: calc(var(--name-y, 0) * 1%);
+  transform: translate(calc(var(--name-x, 0) * -1%), calc(var(--name-y, 0) * -1%));
+  z-index: 2;
+  max-width: calc(100% - 0.4em);
+}
+
+.names-free .text-wrap {
+  order: 2;
+}
+
+.name-free-top .text-wrap {
+  padding-top: calc(var(--fs) * var(--name-size) * 1.15 + var(--name-pad-y) * 2 + var(--name-border-width) * 2 + 0.35em);
+}
+
+.name-free-bottom .text-wrap {
+  padding-bottom: calc(var(--fs) * var(--name-size) * 1.15 + var(--name-pad-y) * 2 + var(--name-border-width) * 2 + 0.35em);
+}
+
+/* ---------------------------------------------------------------- text --- */
+
+.text-wrap {
+  min-width: 0;
+  width: 100%;
+}
+
+.text {
+  font-size: calc(var(--fs) * var(--text-size));
+  font-weight: var(--text-weight);
+  line-height: var(--text-line-height);
+  opacity: var(--text-opacity);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.text-shadow-soft .text,
+.text-shadow-soft .name {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+}
+
+.text-shadow-strong .text,
+.text-shadow-strong .name {
+  text-shadow: 0 1px 2px #000, 0 0 10px rgba(0, 0, 0, 0.85);
+}
+
+.emote {
+  height: 1.45em;
+  width: auto;
+  vertical-align: -0.32em;
+  margin: 0 0.06em;
+}
+
+.time {
+  display: inline;
+  margin-left: 0.45em;
+  font-size: 0.6em;
+  font-weight: 500;
+  opacity: 0.55;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------ platform --- */
+
+.platform {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 1.5em;
+  height: 1.5em;
+  margin-top: 0.08em;
+  border-radius: 0.4em;
+  font-size: 0.58em;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #fff;
+  user-select: none;
+}
+
+.msg[data-platform="twitch"] .platform {
+  background: var(--twitch);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14) inset;
+}
+
+.msg[data-platform="tiktok"] .platform {
+  background: linear-gradient(135deg, var(--tiktok-a), var(--tiktok-b));
+  color: #0a0b10;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16) inset;
+}
+
+.platform-dot .platform {
+  width: 0.55em;
+  height: 0.55em;
+  min-width: 0.55em;
+  margin-top: 0.58em;
+  border-radius: 50%;
+  font-size: 0;
+  color: transparent;
+}
+
+.platform-dot .msg[data-platform="twitch"] .platform {
+  background: var(--twitch);
+}
+
+.platform-dot .msg[data-platform="tiktok"] .platform {
+  background: linear-gradient(135deg, var(--tiktok-a), var(--tiktok-b));
+}
+
+.platform-text .platform {
+  width: auto;
+  height: auto;
+  margin-top: 0.16em;
+  background: none;
+  box-shadow: none;
+  color: #a970ff;
+  font-size: calc(var(--fs) * 0.55);
+}
+
+.platform-text .msg[data-platform="tiktok"] .platform {
+  background: none;
+  color: #fe2c55;
+}
+
+/* --------------------------------------------------------------- events --- */
+
+.msg.event {
+  gap: 0.5em;
+  font-style: italic;
+  font-weight: 500;
+}
+
+.event-icon {
+  font-style: normal;
+  flex: 0 0 auto;
+  font-size: 0.95em;
+  line-height: 1.35;
+}
+
+.event-text {
+  min-width: 0;
+  font-size: calc(var(--fs) * 0.94);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.msg.event[data-kind="gift"] .event-text {
+  color: #ffd479;
+}
+
+.msg.event[data-kind="subscribe"] .event-text {
+  color: #c9b3ff;
+}
+
+.msg.event[data-kind="raid"] .event-text {
+  color: #ff9ec7;
+}
+
+/* -------------------------------------------------------------- viewer --- */
+
+.viewer {
+  position: absolute;
+  top: calc(var(--stage-pad) * 0.75);
+  right: calc(var(--stage-pad) * 0.75);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.28em 0.7em;
+  border-radius: 999px;
+  font-size: calc(var(--fs) * 0.62);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #eef1f8;
+  background: rgba(10, 12, 18, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.viewer.hidden {
+  display: none;
+}
+
+.viewer-label {
+  opacity: 0.7;
+  font-weight: 500;
+}
+
+.pulse {
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background: #3ddc84;
+  box-shadow: 0 0 0 0 rgba(61, 220, 132, 0.7);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(61, 220, 132, 0.6); }
+  70% { box-shadow: 0 0 0 0.5em rgba(61, 220, 132, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(61, 220, 132, 0); }
+}
+
+/* ------------------------------------------------------------- toggles --- */
+
+.hide-platform .platform {
+  display: none;
+}
+
+.hide-time .time {
+  display: none;
+}
+
+.hide-roles .roles {
+  display: none;
+}
+
+/* ----------------------------------------------------------- animations --- */
+
+@keyframes in-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes in-slide-up {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes in-slide-down {
+  from { opacity: 0; transform: translateY(-10px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes in-slide-left {
+  from { opacity: 0; transform: translateX(18px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes in-slide-right {
+  from { opacity: 0; transform: translateX(-18px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes in-pop {
+  0% { opacity: 0; transform: scale(0.82); }
+  65% { opacity: 1; transform: scale(1.03); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes in-zoom {
+  from { opacity: 0; transform: scale(0.7); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes in-blur {
+  from { opacity: 0; filter: blur(9px); transform: translateY(4px); }
+  to { opacity: 1; filter: blur(0); transform: translateY(0); }
+}
+
+@keyframes in-flip {
+  from { opacity: 0; transform: perspective(500px) rotateX(-70deg); }
+  to { opacity: 1; transform: perspective(500px) rotateX(0); }
+}
+
+@keyframes in-bounce {
+  0% { opacity: 0; transform: translateY(14px) scale(0.96); }
+  55% { opacity: 1; transform: translateY(-3px) scale(1.01); }
+  78% { transform: translateY(1px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.enter-fade .msg { animation: in-fade var(--anim-speed) ease both; }
+.enter-slide-up .msg { animation: in-slide-up var(--anim-speed) cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+.enter-slide-down .msg { animation: in-slide-down var(--anim-speed) cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+.enter-slide-left .msg { animation: in-slide-left var(--anim-speed) cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+.enter-slide-right .msg { animation: in-slide-right var(--anim-speed) cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+.enter-pop .msg { animation: in-pop var(--anim-speed) cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+.enter-zoom .msg { animation: in-zoom var(--anim-speed) cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+.enter-blur .msg { animation: in-blur var(--anim-speed) ease both; }
+.enter-flip .msg { animation: in-flip var(--anim-speed) cubic-bezier(0.2, 0.7, 0.3, 1) both; transform-origin: top center; }
+.enter-bounce .msg { animation: in-bounce var(--anim-speed) cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+.enter-none .msg { animation: none; }
+
+@keyframes out-fade {
+  to { opacity: 0; }
+}
+
+@keyframes out-slide {
+  to { opacity: 0; transform: translateY(-9px); }
+}
+
+@keyframes out-scale {
+  to { opacity: 0; transform: scale(0.94); }
+}
+
+@keyframes out-blur {
+  to { opacity: 0; filter: blur(7px); }
+}
+
+.msg.leaving {
+  pointer-events: none;
+}
+
+.exit-fade .msg.leaving { animation: out-fade var(--anim-speed) ease forwards; }
+.exit-slide .msg.leaving { animation: out-slide var(--anim-speed) ease forwards; }
+.exit-scale .msg.leaving { animation: out-scale var(--anim-speed) ease forwards; }
+.exit-blur .msg.leaving { animation: out-blur var(--anim-speed) ease forwards; }
+.exit-none .msg.leaving { animation: none; }
+
+/* --------------------------------------------------------------- preview --- */
+
+body.preview-mode {
+  background:
+    radial-gradient(60% 80% at 72% 16%, rgba(139, 92, 246, 0.38), transparent 62%),
+    radial-gradient(52% 70% at 16% 92%, rgba(34, 211, 238, 0.22), transparent 62%),
+    linear-gradient(160deg, #161b2c, #0a0d15 55%, #191129);
+}
+
+body.preview-mode::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+  background-size: 42px 42px;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 20%, transparent 82%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 20%, transparent 82%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .msg,
+  .msg.leaving {
+    animation: none !important;
+    transition: none !important;
+  }
+  .pulse {
+    animation: none;
+  }
+}

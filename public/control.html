@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stream Chat Overlay Studio</title>
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="control.css">
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">SC</div>
+      <div class="brand-text">
+        <h1>Stream Chat Overlay <span>Studio</span></h1>
+        <p>Twitch + TikTok in one OBS browser source</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="pill" id="twitchPill" data-state="idle"><i class="dot"></i><span>Twitch</span></span>
+      <span class="pill" id="tiktokPill" data-state="idle"><i class="dot"></i><span>TikTok</span></span>
+      <a class="btn ghost" href="/overlay?demo=1" target="_blank" rel="noopener">Demo</a>
+      <a class="btn ghost" href="/overlay" target="_blank" rel="noopener">Open overlay</a>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="col">
+      <div class="card">
+        <div class="card-head">
+          <h2>Connections</h2>
+          <span class="hint">Only the changed platform reconnects</span>
+        </div>
+
+        <label class="field">
+          <span class="label">Twitch channels</span>
+          <input id="twitchChannels" type="text" placeholder="yourchannel, secondchannel" autocomplete="off" spellcheck="false">
+          <small>Comma-separated. Read-only — no login, OAuth or token needed.</small>
+        </label>
+
+        <label class="field">
+          <span class="label">TikTok usernames</span>
+          <input id="tiktokUsernames" type="text" placeholder="@yourname" autocomplete="off" spellcheck="false">
+          <small>Comma-separated. You must be live for the chat to connect.</small>
+        </label>
+
+        <label class="field">
+          <span class="label">Euler Stream API key <em>optional</em></span>
+          <div class="inline">
+            <input id="signApiKey" type="password" placeholder="Only needed if TikTok rate-limits you" autocomplete="off" spellcheck="false">
+            <button class="btn ghost small" id="clearKeyBtn" type="button">Clear</button>
+          </div>
+          <small>TikTok signing is free without a key; heavy use can hit rate limits.</small>
+        </label>
+
+        <div class="actions">
+          <button class="btn primary" id="saveConnections" type="button">Save &amp; connect</button>
+          <span class="save-state" id="connState"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Overlay presets</h2>
+          <span class="hint" id="styleState">Auto-saves</span>
+        </div>
+        <div class="preset-grid" id="presetGrid" aria-label="Overlay presets"></div>
+        <div class="preset-actions">
+          <button class="btn ghost small" id="resetStyle" type="button">Reset style</button>
+          <button class="btn ghost small" id="exportStyle" type="button">Export style</button>
+          <button class="btn ghost small" id="importStyle" type="button">Import style</button>
+          <input id="importFile" type="file" accept="application/json,.json" hidden>
+        </div>
+        <small>Presets change the look only — connections and event toggles stay put.</small>
+      </div>
+
+      <details class="card section" open>
+        <summary>
+          <h2>Layout &amp; type</h2>
+          <span class="hint">Feed, width, font</span>
+        </summary>
+        <div class="section-body">
+          <div class="grid2">
+            <label class="field">
+              <span class="label">Font</span>
+              <select id="fontFamily">
+                <option value="system">System</option>
+                <option value="inter">Inter</option>
+                <option value="poppins">Poppins</option>
+                <option value="montserrat">Montserrat</option>
+                <option value="oswald">Oswald</option>
+                <option value="bebas">Bebas Neue</option>
+                <option value="space">Space Grotesk</option>
+                <option value="rubik">Rubik</option>
+                <option value="jetbrains">JetBrains Mono</option>
+                <option value="pressstart">Press Start 2P</option>
+                <option value="caveat">Caveat</option>
+                <option value="barlow">Barlow Condensed</option>
+                <option value="archivo">Archivo Black</option>
+                <option value="nunito">Nunito</option>
+                <option value="lobster">Lobster</option>
+                <option value="serif">Serif</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="label">Base text size <b id="fontSizeVal">20px</b></span>
+              <input id="fontSize" type="range" min="10" max="56" step="1">
+            </label>
+          </div>
+
+          <div class="grid2">
+            <label class="field">
+              <span class="label">Max messages <b id="maxMessagesVal">8</b></span>
+              <input id="maxMessages" type="range" min="1" max="50" step="1">
+            </label>
+            <label class="field">
+              <span class="label">Keep messages <b id="lifetimeVal">20s</b></span>
+              <input id="messageLifetime" type="range" min="0" max="600" step="1">
+            </label>
+          </div>
+
+          <label class="check standalone" title="Messages stay until they are pushed out by newer ones">
+            <input id="messagesForever" type="checkbox">
+            Keep messages on screen (never expire by age)
+          </label>
+
+          <div class="grid2">
+            <label class="field">
+              <span class="label">Alignment</span>
+              <select id="align">
+                <option value="left">Left</option>
+                <option value="center">Center</option>
+                <option value="right">Right</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="label">New messages at</span>
+              <select id="direction">
+                <option value="bottom">Bottom</option>
+                <option value="top">Top</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="grid2">
+            <label class="field">
+              <span class="label">Message width</span>
+              <select id="widthMode">
+                <option value="fit">Fit content</option>
+                <option value="full">Full width</option>
+                <option value="fixed">Fixed width</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="label">Max width <b id="maxWidthVal">720px</b></span>
+              <input id="maxWidth" type="range" min="200" max="1200" step="10">
+            </label>
+          </div>
+
+          <div class="grid2">
+            <label class="field">
+              <span class="label">Fixed width <b id="fixedWidthVal">420px</b></span>
+              <input id="fixedWidth" type="range" min="160" max="1200" step="10">
+            </label>
+            <label class="field">
+              <span class="label">Stage padding <b id="stagePaddingVal">16px</b></span>
+              <input id="stagePadding" type="range" min="0" max="80" step="1">
+            </label>
+          </div>
+
+          <div class="grid2">
+            <label class="field">
+              <span class="label">Message gap <b id="gapVal">8px</b></span>
+              <input id="gap" type="range" min="0" max="40" step="1">
+            </label>
+            <label class="field">
+              <span class="label">Platform marker</span>
+              <select id="platformStyle">
+                <option value="badge">Badge</option>
+                <option value="dot">Dot</option>
+                <option value="text">Text</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="field">
+            <span class="label">Show</span>
+            <div class="checks">
+              <label class="check"><input type="checkbox" id="showPlatform"> Platform markers</label>
+              <label class="check"><input type="checkbox" id="showTimestamps"> Timestamps</label>
+              <label class="check"><input type="checkbox" id="showViewerCount"> TikTok viewer count</label>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="card section" open>
+        <summary>
+          <h2>Message style</h2>
+          <span class="hint">Card, colors, depth</span>
+        </summary>
+        <div class="section-body">
+          <div class="grid2">
+            <label class="field">
+              <span class="label">Background</span>
+              <input id="msgBg" type="color">
+            </label>
+            <label class="field">
+              <span class="label">Background opacity <b id="msgBgOpacityVal">58%</b></span>
+              <input id="msgBgOpacity" type="range" min="0" max="100" step="1">
+            </label>
+          </div>
+
+          <label class="check standalone"><input type="checkbox" id="msgGradient"> Gradient background</label>
+          <div class="grid2 conditional" id="gradientRow">
+            <label class="field">
+              <span class="label">Gradient color</span>
+              <input id="msgBg2" type="color">
+            </label>
+            <label class="field">
+              <span class="label">Gradient angle <b id="msgAngleVal">135°</b></span>
+              <input id="msgAngle" type="range" min="0" max="360" step="5">
+            </label>
+          </div>
+
+          <label class="field">
+            <span class="label">Text color</span>
+            <input id="msgText" type="color">
+          </label>
+
+          <div class="grid3">
+            <label class="field">
+              <span class="label">Border</span>
+              <input id="msgBorder" type="color">
+            </label>
+            <label class="field">
+              <span class="label">Border opacity <b id="msgBorderOpacityVal">9%</b></span>
+              <input id="msgBorderOpacity" type="range" min="0" max="100" step="1">
+            </label>
+            <label class="field">
+              <span class="label">Border size <b id="msgBorderWidthVal">1px</b></span>
+              <input id="msgBorderWidth" type="range" min="0" max="8" step="1">
+            </label>
+          </div>
+
+          <div class="grid2">
+            <label class="field">
+              <span class="label">Corner radius <b id="msgRadiusVal">12px</b></span>
+              <input id="msgRadius" type="range" min="0" max="60" step="1">
+            </label>
+            <label class="field">
+              <span class="label">Backdrop blur <b id="msgBlurVal">10px</b></span>
+              <input id="msgBlur" type="range" min="0" max="40" step="1">
+            </label>
+          </div>
+
+          <div class="grid2">
+            <label class="field">
+              <span class="label">Horizontal padding <b id="msgPadXVal">12px</b></span>
+              <input id="msgPadX" type="range" min="0" max="40" step="1">
+            </label>
+            <label class="field">
+              <span class="label">Vertical padding <b id="msgPadYVal">8px</b></span>
+              <input id="msgPadY" type="range" min="0" max="40" step="1">
+            </label>
+          </div>
+
+          <div class="grid3">
+            <label class="field">
+              <span class="label">Shadow</span>
+              <select id="msgShadow">
+                <option value="none">None</option>
+                <option value="soft">Soft</option>
+                <option value="glow">Glow</option>
+                <option value="hard">Hard offset</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="label">Shadow color</span>
+              <input id="msgShadowColor" type="color">
+            </label>
+            <label class="field">
+              <span class="label">Shadow opacity <b id="msgShadowOpacityVal">28%</b></span>
+              <input id="msgShadowOpacity" type="range" min="0" max="100" step="1">
+            </label>
+          </div>
+        </div>
+      </details>
+
+      <details class="card section" open>
+        <summary>
+          <h2>Name header</h2>
+          <span class="hint">Separate name, position, color</span>
+        </summary>
+        <div class="section-body">
+          <div class="grid2">
+            <label class="field">
+              <span class="label">Name layout</span>
+              <select id="nameLayout">
+                <option value="inline">Inline with message</option>
+                <option value="header">Separate header</option>
+                <option value="bubble">Bubble</option>
+                <option value="box">Box / banner</option>
+                <option value="floating">Floating</option>
+                <option value="outside">Outside / overhang</option>
+                <option value="free">Free / lever</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="label">Name color</span>
+              <select id="nameColorMode">
+                <option value="platform">Platform / user color</option>
+                <option value="custom">Custom color</option>
+                <option value="inherit">Match message text</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="field">
+            <span class="label">Name position <em>drag the lever for continuous placement</em></span>
+            <div class="lever-row">
+              <div class="lever-pad" id="nameLever" role="slider" tabindex="0"
+                   aria-label="Name header position"
+                   aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
+                   aria-valuetext="X 0 percent, Y 0 percent">
+                <span class="lever-axis lever-axis-x"></span>
+                <span class="lever-axis lever-axis-y"></span>
+                <span class="lever-inner">
+                  <span class="lever-dot" id="nameLeverDot"></span>
+                </span>
+              </div>
+              <div class="lever-controls">
+                <div class="pos-grid" id="namePosition" role="group" aria-label="Quick name positions">
+                  <button type="button" class="pos-btn" data-pos="top-left" title="Top left" aria-label="Top left">↖</button>
+                  <button type="button" class="pos-btn" data-pos="top-center" title="Top center" aria-label="Top center">↑</button>
+                  <button type="button" class="pos-btn" data-pos="top-right" title="Top right" aria-label="Top right">↗</button>
+                  <button type="button" class="pos-btn" data-pos="middle-left" title="Middle left" aria-label="Middle left">←</button>
+                  <button type="button" class="pos-btn" data-pos="middle-center" title="Middle center" aria-label="Middle center">•</button>
+                  <button type="button" class="pos-btn" data-pos="middle-right" title="Middle right" aria-label="Middle right">→</button>
+                  <button type="button" class="pos-btn" data-pos="bottom-left" title="Bottom left" aria-label="Bottom left">↙</button>
+                  <button type="button" class="pos-btn" data-pos="bottom-center" title="Bottom center" aria-label="Bottom center">↓</button>
+                  <button type="button" class="pos-btn" data-pos="bottom-right" title="Bottom right" aria-label="Bottom right">↘</button>
+                </div>
+                <div class="lever-meta">
+                  <span class="lever-readout">X <b id="nameXVal">0%</b> · Y <b id="nameYVal">0%</b></span>
+                  <button type="button" class="mini-btn" id="namePosCenter">Center</button>
+                </div>
+              </div>
+            </div>
+            <div class="grid2 lever-sliders">
+              <label class="field">
+                <span class="label">Horizontal</span>
+                <input id="nameX" type="range" min="0" max="100" step="1" aria-label="Name horizontal position">
+              </label>
+              <label class="field">
+                <span class="label">Vertical</span>
+                <input id="nameY" type="range" min="0" max="100" step="1" aria-label="Name vertical position">
+              </label>
+            </div>
+            <small id="namePositionHint">Drag the lever or use a quick anchor. Moving the lever switches to free placement.</small>
+          </div>
+
+          <div class="grid3">
+            <label class="field">
+              <span class="label">Custom name color</span>
+              <input id="nameColor" type="color">
+            </label>
+            <label class="field">
+              <span class="label">Name opacity <b id="nameTextOpacityVal">100%</b></span>
+              <input id="nameTextOpacity" type="range" min="0" max="100" step="1">
+            </label>
+            <label class="field">
+              <span class="label">Name size <b id="nameSizeVal">100%</b></span>
+              <input id="nameSize" type="range" min="60" max="180" step="1">
+            </label>
+          </div>
+
+          <div class="grid2">
+            <label class="field">
+              <span class="label">Name background</span>
+              <input id="nameBg" type="color">
+            </label>
+            <label class="field">
+              <span class="label">Background opacity <b id="nameBgOpacityVal">0%</b></span>
+              <input id="nameBgOpacity" type="range" min="0" max="100" step="1">
+            </label>
+          </div>
+
+          <div class="grid3">
+            <label class="field">
+              <span class="label">Name border</span>
+              <input id="nameBorder" type="color">
+            </label>
+            <label class="field">
+              <span class="label">Border opacity <b id="nameBorderOpacityVal">0%</b></span>
+              <input id="nameBorderOpacity" type="range" min="0" max="100" step="1">
+            </label>
+            <label class="field">
+              <span class="label">Border size <b id="nameBorderWidthVal">0px</b></span>
+              <input id="nameBorderWidth" type="range" min="0" max="8" step="1">
+            </label>
+          </div>
+
+          <div class="grid3">
+            <label class="field">
+              <span class="label">Corner radius <b id="nameRadiusVal">8px</b></span>
+              <input id="nameRadius" type="range" min="0" max="80" step="1">
+            </label>
+            <label class="field">
+              <span class="label">Horizontal padding <b id="namePadXVal">8px</b></span>
+              <input id="namePadX" type="range" min="0" max="40" step="1">
+            </label>
+            <label class="field">
+              <span class="label">Vertical padding <b id="namePadYVal">3px</b></span>
+              <input id="namePadY" type="range" min="0" max="40" step="1">
+            </label>
+          </div>
+
+          <div class="grid3">
+            <label class="field">
+              <span class="label">Name weight</span>
+              <select id="nameWeight">
+                <option value="300">Light</option>
+                <option value="400">Regular</option>
+                <option value="500">Medium</option>
+                <option value="600">Semibold</option>
+                <option value="700">Bold</option>
+                <option value="800">Extra bold</option>
+                <option value="900">Black</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="label">Letter spacing <b id="nameSpacingVal">0.00em</b></span>
+              <input id="nameSpacing" type="range" min="-5" max="20" step="1">
+            </label>
+            <label class="field">
+              <span class="label">Prefix</span>
+              <input id="namePrefix" type="text" maxlength="4" placeholder="None" autocomplete="off" spellcheck="false">
+            </label>
+          </div>
+
+          <div class="checks">
+            <label class="check"><input type="checkbox" id="nameUppercase"> Uppercase name</label>
+            <label class="check"><input type="checkbox" id="nameShowRoles"> Show role badges</label>
+          </div>
+        </div>
+      </details>
+
+      <details class="card section">
+        <summary>
+          <h2>Text &amp; motion</h2>
+          <span class="hint">Message type, animation</span>
+        </summary>
+        <div class="section-body">
+          <div class="grid3">
+            <label class="field">
+              <span class="label">Text size <b id="textSizeVal">100%</b></span>
+              <input id="textSize" type="range" min="60" max="180" step="1">
+            </label>
+            <label class="field">
+              <span class="label">Text weight</span>
+              <select id="textWeight">
+                <option value="300">Light</option>
+                <option value="400">Regular</option>
+                <option value="500">Medium</option>
+                <option value="600">Semibold</option>
+                <option value="700">Bold</option>
+                <option value="800">Extra bold</option>
+                <option value="900">Black</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="label">Text opacity <b id="textOpacityVal">100%</b></span>
+              <input id="textOpacity" type="range" min="0" max="100" step="1">
+            </label>
+          </div>
+
+          <div class="grid3">
+            <label class="field">
+              <span class="label">Line height <b id="textLineHeightVal">140%</b></span>
+              <input id="textLineHeight" type="range" min="100" max="220" step="1">
+            </label>
+            <label class="field">
+              <span class="label">Text align</span>
+              <select id="textAlign">
+                <option value="left">Left</option>
+                <option value="center">Center</option>
+                <option value="right">Right</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="label">Text shadow</span>
+              <select id="textShadow">
+                <option value="none">None</option>
+                <option value="soft">Soft</option>
+                <option value="strong">Strong</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="grid3">
+            <label class="field">
+              <span class="label">Enter animation</span>
+              <select id="animEnter">
+                <option value="fade">Fade</option>
+                <option value="slide-up">Slide up</option>
+                <option value="slide-down">Slide down</option>
+                <option value="slide-left">Slide left</option>
+                <option value="slide-right">Slide right</option>
+                <option value="pop">Pop</option>
+                <option value="zoom">Zoom</option>
+                <option value="blur">Blur</option>
+                <option value="flip">Flip</option>
+                <option value="bounce">Bounce</option>
+                <option value="none">None</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="label">Exit animation</span>
+              <select id="animExit">
+                <option value="fade">Fade</option>
+                <option value="slide">Slide</option>
+                <option value="scale">Scale</option>
+                <option value="blur">Blur</option>
+                <option value="none">None</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="label">Animation speed <b id="animSpeedVal">260ms</b></span>
+              <input id="animSpeed" type="range" min="80" max="1000" step="10">
+            </label>
+          </div>
+        </div>
+      </details>
+
+      <details class="card section">
+        <summary>
+          <h2>Events</h2>
+          <span class="hint">What appears in the feed</span>
+        </summary>
+        <div class="section-body">
+          <div class="checks cols3" id="eventChecks">
+            <label class="check"><input type="checkbox" class="ev-check" data-kind="follow"> Follows</label>
+            <label class="check"><input type="checkbox" class="ev-check" data-kind="gift"> Gifts</label>
+            <label class="check"><input type="checkbox" class="ev-check" data-kind="subscribe"> Subs</label>
+            <label class="check"><input type="checkbox" class="ev-check" data-kind="raid"> Raids</label>
+            <label class="check"><input type="checkbox" class="ev-check" data-kind="cheer"> Bits</label>
+            <label class="check"><input type="checkbox" class="ev-check" data-kind="like"> Likes</label>
+            <label class="check"><input type="checkbox" class="ev-check" data-kind="share"> Shares</label>
+            <label class="check"><input type="checkbox" class="ev-check" data-kind="member"> Joins</label>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section class="col right-col">
+      <div class="card preview-card">
+        <div class="card-head">
+          <h2>Live preview</h2>
+          <span class="hint">Demo backdrop · updates live</span>
+        </div>
+        <div class="preview-stage">
+          <iframe id="preview" src="/overlay?demo=1&amp;preview=1" title="Overlay preview"></iframe>
+        </div>
+        <div class="actions wrap">
+          <button class="btn" id="testTwitch" type="button">Test Twitch message</button>
+          <button class="btn" id="testTiktok" type="button">Test TikTok message</button>
+          <button class="btn ghost" id="clearOverlay" type="button">Clear overlay</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Status</h2>
+          <span class="hint" id="viewerLine"></span>
+        </div>
+        <div class="status-list" id="statusList">
+          <div class="status-row muted">Loading…</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Add to OBS</h2>
+        </div>
+        <ol class="steps">
+          <li>Add a <b>Browser</b> source to your scene.</li>
+          <li>Paste the URL below and press OK.</li>
+          <li>Size it (e.g. <b>500 × 1080</b>) and position it.</li>
+          <li>Leave <b>Shutdown source when not visible</b> off.</li>
+        </ol>
+        <div class="obs-url">
+          <code id="obsUrl">http://127.0.0.1:4848/overlay</code>
+          <button class="btn ghost small" id="copyObs" type="button">Copy</button>
+        </div>
+        <small>Tip: add <code>?demo=1</code> to the URL to preview sample messages in OBS.</small>
+      </div>
+
+      <p class="footnote">Runs only on this PC at 127.0.0.1. No accounts, no cloud, nothing uploaded.</p>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="control.js"></script>
+</body>
+</html>

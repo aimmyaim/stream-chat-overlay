@@ -1,0 +1,15 @@
+{
+  "name": "stream-chat-overlay",
+  "version": "2.1.0",
+  "private": true,
+  "description": "Customizable Twitch + TikTok chat overlay for OBS, with a local control panel and transparent browser source.",
+  "license": "MIT",
+  "scripts": {
+    "start": "node server/server.js",
+    "setup": "npm --prefix server install --no-audit --no-fund",
+    "postinstall": "npm --prefix server install --no-audit --no-fund"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,18 @@
+# Local runtime and dependencies
+runtime/
+server/node_modules/
+node_modules/
+
+# Your local settings (may contain an API key)
+server/config.json
+server/config.json.broken
+server/config.json.tmp
+
+# Build output
+dist/
+release/
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db
