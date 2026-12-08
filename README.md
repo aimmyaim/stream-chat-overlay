@@ -239,7 +239,7 @@ git init
 git add .
 git commit -m "Stream Chat Overlay Studio v2"
 git branch -M main
-git remote add origin https://github.com/YOUR_NAME/stream-chat-overlay.git
+git remote add origin https://github.com/aimmyaim/stream-chat-overlay.git
 git push -u origin main
 ```
 
@@ -251,7 +251,7 @@ On Windows:
 powershell -ExecutionPolicy Bypass -File scripts\build-release.ps1
 ```
 
-This creates `dist\stream-chat-overlay-v2.0.0-win64.zip` with the app, public
+This creates `dist\stream-chat-overlay-v2.1.0-win64.zip` with the app, public
 files and `server\node_modules`. It also bundles `runtime\node` when present,
 so the zip works offline. Use `-SourceOnly` to leave the runtime out.
 
